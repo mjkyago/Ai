@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EF Probe Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE clinical work tool: calm, exact, nothing decorative
+   IDEA a printed test protocol booklet: scripted items, answer key, score boxes, rules on the back page
+   PICTURE the live profile strip of the four foundations plus higher-level skills, filling as probes are scored
+   COLOUR white ground, near-black ink, one coding colour per foundation, used for tabs, bars and accents
+   TYPE Figtree 800 for titles, Figtree for text
+   LAYOUT title and session fields across the top, profile strip under it, then probe list left and runner right; phone stacks with probe chips scrolling */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5b616e,#a3a9b5);--line:light-dark(#dfe2e8,#2c3038);--soft:light-dark(#f4f5f8,#1b1e23);--p:light-dark(#1f5fd1,#6c9cff);--a:light-dark(#a35f00,#f0a640);--w:light-dark(#127a49,#43c486);--i:light-dark(#c42b22,#ff7a70);--h:light-dark(#5b3fc4,#a993ff);--good:light-dark(#127a49,#43c486);--warn:light-dark(#a35f00,#f0a640);--bad:light-dark(#c42b22,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--p)}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,40px)}
+h2{font-size:26px}
+h3{font-size:18px}
+.band{padding:24px max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line)}
+.top p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 55%,transparent);outline-offset:2px}
+button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{background:var(--soft)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.on{border-color:currentColor;border-width:2px}
+button.yes.on{color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--bg))}
+button.no.on{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+button.sel{background:color-mix(in srgb,var(--ink) 10%,var(--bg));border:2px solid var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-top:20px;padding-bottom:20px;background:var(--soft)}
+.seg{display:grid;gap:6px}
+.seg b{font-size:15px}
+.seg .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.seg .bar i{display:block;height:100%}
+.seg small{font-size:13px;color:var(--mute)}
+.seg .rate{font-size:14px;font-weight:600}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+nav{position:sticky;top:12px;display:grid;gap:14px}
+nav .dom{display:grid;gap:4px}
+nav .dom>span{font-size:13px;font-weight:600;color:var(--mute)}
+nav button{justify-content:flex-start;text-align:left;display:flex;gap:10px;align-items:center;border-color:transparent;padding:8px 10px;font-weight:500}
+nav button.cur{background:var(--soft);border-color:var(--line);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;border:2px solid var(--c)}
+.dot.full{background:var(--c)}
+.dot.half{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}
+.run{display:grid;gap:20px;max-width:880px}
+.hd{display:grid;gap:8px;border-left:6px solid var(--c);padding-left:16px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--bg));color:var(--c);margin-right:6px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.box h4{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:600}
+.box p{margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border-radius:999px}
+.tabs button.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.script{background:color-mix(in srgb,var(--c) 8%,var(--bg));border-radius:10px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--bg))}
+.script h4{margin:0 0 4px;font-size:13px;color:var(--c)}
+.script p{margin:0}
+.items{display:grid;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .n{font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.it .say{font-weight:600;font-size:17px}
+.it .key{font-size:14px;color:var(--mute)}
+.it .ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.score{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-size:15px}
+.score .big{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+.strip-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.step{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;background:var(--bg)}
+.step em{font-style:normal;font-weight:800;color:var(--w)}
+.stage{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px;justify-items:center;background:var(--soft)}
+.stage .msg{font-size:18px;font-weight:700;text-align:center;min-height:28px}
+.arr{display:grid;grid-template-columns:repeat(3,minmax(0,92px));gap:12px}
+.arr button{padding:6px;min-height:92px;background:var(--bg)}
+.arr svg{width:100%;height:auto;display:block}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:min(100%,520px)}
+.grid button{min-height:40px;padding:0;font-size:22px;font-weight:600;background:var(--bg);font-family:"Comic Sans MS",Figtree,sans-serif}
+.grid button.x{background:color-mix(in srgb,var(--a) 22%,var(--bg));border-color:var(--a);text-decoration:line-through}
+.grid button.hit{background:color-mix(in srgb,var(--good) 22%,var(--bg))}
+.grid button.fa{background:color-mix(in srgb,var(--bad) 22%,var(--bg))}
+.grid button.miss{outline:2px dashed var(--bad);outline-offset:-3px}
+.gng{width:min(100%,360px);aspect-ratio:1;border-radius:20px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);cursor:pointer;user-select:none;touch-action:manipulation}
+.gng i{width:62%;aspect-ratio:1;border-radius:50%;display:block}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(100%,420px)}
+.bins button{min-height:120px;background:var(--bg)}
+.story{font-size:18px;line-height:2.1;max-width:68ch}
+.story button{min-height:36px;padding:2px 10px;font-size:17px;vertical-align:baseline}
+.story button.on{color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.cue{display:inline-block;font-size:14px;font-weight:700;color:var(--a);border:1px dashed var(--a);border-radius:6px;padding:0 8px;margin:0 4px}
+.rub{display:grid;gap:12px}
+.rub .row{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.rub .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rub .opts button{text-align:left;font-weight:500;font-size:14px;line-height:1.35;padding:8px 10px}
+.rub .opts button b{display:block;font-size:16px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.band-good{color:var(--good);font-weight:700}
+.band-warn{color:var(--warn);font-weight:700}
+.band-bad{color:var(--bad);font-weight:700}
+pre.out{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:16px;font:15px/1.6 Figtree,system-ui,sans-serif;margin:0}
+.rules li{margin-bottom:6px}
+.note{font-size:14px;color:var(--mute)}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
+.modal>div{background:var(--bg);border-radius:12px;padding:20px;max-width:420px;display:grid;gap:14px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}nav{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}nav .dom{display:flex;gap:6px;flex:none}nav .dom>span{display:none}nav button{flex:none;white-space:nowrap}}
+@media(max-width:600px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.it{grid-template-columns:28px minmax(0,1fr)}.it .ctl{grid-column:1/-1;justify-content:flex-start}.rub .opts{grid-template-columns:minmax(0,1fr)}.grid button{font-size:18px;min-height:34px}}
+@media(prefers-reduced-motion:no-preference){.seg .bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>EF probe kit</h1>
+    <p>Scripted tasks, games and questions for the four foundations of Tera Sumpter's executive function framework. Read scripts word for word, score with the buttons, and the kit applies fixed rules. Companion to the <a href="https://claude.ai/artifact/H9JtbPjVm5n9KHRiC8QN3w" target="_blank" rel="noopener">SLP guide</a>.</p>
+  </div>
+  <div class="fields">
+    <label class="f" for="child">Child initials<input id="child" maxlength="6" placeholder="e.g. JM" style="width:8em"></label>
+    <label class="f" for="age">Age<input id="age" maxlength="8" placeholder="e.g. 9;4" style="width:7em"></label>
+    <button class="pri" data-act="go" data-id="SUM">Results</button>
+  </div>
+</header>
+<section class="band strip" id="strip" aria-label="Profile by foundation"></section>
+<div class="band main">
+  <nav id="nav" aria-label="Probes"></nav>
+  <main class="run" id="run"></main>
+</div>
+<div id="modal"></div>
+<script>
+{
+const DOM=[{id:'P',name:'Perception',v:'--p'},{id:'A',name:'Attention',v:'--a'},{id:'W',name:'Working memory',v:'--w'},{id:'I',name:'Inhibition',v:'--i'},{id:'H',name:'Higher-level skills',v:'--h'}];
+const CUT={hi:80,lo:60,chg:25};
+const rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+const shuf=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* fixed stimuli, generated from fixed seeds so every run is identical */
+const SH=['circle','square','triangle','diamond','star','ring'],COL=['#d6342b','#1f5fd1','#138a52','#e0a100'],CN=['red','blue','green','yellow'];
+const mkChange=(seed,n)=>Array.from({length:n},(_,t)=>{const r=rng(seed+t*101);const arr=Array.from({length:6},()=>({s:Math.floor(r()*6),c:Math.floor(r()*4)}));const i=Math.floor(r()*6);const ch={...arr[i]};if(r()<.5)ch.s=(ch.s+1+Math.floor(r()*5))%6;else ch.c=(ch.c+1+Math.floor(r()*3))%4;return{arr,i,ch}});
+const mkGrid=seed=>{const r=rng(seed),cells=[];for(let i=0;i<120;i++)cells.push('dpqho'[Math.floor(r()*5)]);const a=shuf([...Array(60).keys()],r).slice(0,10),b=shuf([...Array(60).keys()].map(x=>x+60),r).slice(0,10);[...a,...b].forEach(i=>cells[i]='b');return cells.join('')};
+const mkGng=seed=>{const r=rng(seed);for(;;){const s=shuf([...'gggggggggggggggggggggggggggggg'+'nnnnnnnnnn'],r);if(s[0]==='g'&&s[1]==='g'&&!s.join('').includes('nn'))return s.join('')}};
+const STORY={A:{t:'dog',text:'Mia has a small brown [dog] named Pepper. Every morning, the [dog] waits by the door. One day, Mia took the [dog] to the park. A big [dog] ran past them, and Pepper barked. Mia threw a stick, and her [dog] chased it under a tree. A boy said, "That is a fast [dog]!" On the way home, they saw a [dog] sleeping on a porch. Mia smiled and said, "You are the best [dog], Pepper."'},B:{t:'ball',text:'Leo got a red [ball] for his birthday. He took the [ball] outside to play. He kicked the [ball] over the fence by mistake. His neighbor, Mrs. Lee, threw the [ball] back. {CUE} Then Leo\'s sister wanted a turn with the [ball]. They rolled the [ball] down the hill and ran after it. A dog grabbed the [ball] and would not let go. At last, Leo traded the dog a stick for his [ball].'}};
+const SORT={A:['RC','BS','BS','RC','RC','BS'],B:['BS','RC','RC','BS','RC','BS','BS','RC']};
+const ALPHA={show:['pencil','net','ring','map','rain','nest','mouse','pan'],key:['map','mouse','nest','net','pan','pencil','rain','ring']};
+
+const P=[
+{id:'P1',d:'P',name:'What changed?',src:'Kit',kind:'support',type:'change',probe:'Visual perception: noticing a change in the environment',mat:'This screen. Child sits in front of it.',
+ A:{label:'No support',script:'"Look at all the pictures. I will hide them, then show them again. One picture will change. Point to the one that changed." Child points; you tap that picture.',trials:mkChange(7001,6),study:5},
+ B:{label:'Naming support',script:'Same task. Before the pictures hide, point to each one left to right and name it together with the child ("red circle, blue star..."). Pictures stay up 8 seconds to allow naming.',trials:mkChange(9001,6),study:8}},
+{id:'P2',d:'P',name:'Sound detective',src:'Kit',kind:'support',type:'items',resp:['Same','Different'],probe:'Auditory perception: hearing a one-sound difference between words',mat:'None. Cover your mouth with a card in condition A.',
+ A:{label:'No support',script:'"I will say two words. Tell me if they are the same or different." Cover your mouth with a card. Say each pair once at normal pace. Tap the child\'s answer.',items:[['cat ... cap','Different'],['ship ... ship','Same'],['fan ... van','Different'],['bed ... bed','Same'],['pin ... bin','Different'],['sock ... shock','Different'],['map ... map','Same'],['thumb ... sum','Different'],['coat ... goat','Different'],['leaf ... leaf','Same']]},
+ B:{label:'Watch-and-repeat support',script:'Same instruction. Uncover your mouth. Say each word slowly while the child watches your face. The child repeats both words aloud, then answers. Tap the child\'s answer.',items:[['bat ... pat','Different'],['sun ... sun','Same'],['ten ... den','Different'],['fish ... fish','Same'],['rope ... robe','Different'],['chip ... ship','Different'],['mug ... mug','Same'],['three ... free','Different'],['cake ... take','Different'],['wet ... wet','Same']]}},
+{id:'A1',d:'A',name:'Cross-out',src:'Sumpter',kind:'support',type:'grid',probe:'Sustained visual attention over 60 seconds',mat:'This screen, or print the grid. 20 targets per grid.',
+ A:{label:'No support',script:'"Find every letter b and tap it. Work until I say stop." Press Start; the timer stops at 60 seconds. Give no other help.',grid:mkGrid(3301),cues:[]},
+ B:{label:'Reflexive prompts and tracking',script:'"Find every letter b. Use your finger to go along each row, left to right." Say the prompt shown on screen at 20 and 40 seconds, word for word.',grid:mkGrid(4407),cues:[20,40]}},
+{id:'A2',d:'A',name:'Listen for the word',src:'Kit',kind:'support',type:'story',probe:'Sustained auditory attention during a story',mat:'None. Child taps the table each time they hear the target word.',
+ A:{label:'No support',script:'"I will read a story. Tap the table every time you hear the word dog." Read at an even pace without pausing at the target. Tap each target word below when the child taps for it. Count taps at wrong times as false taps.'},
+ B:{label:'Target card and midpoint prompt',script:'"Tap the table every time you hear the word ball." Write BALL on a card in front of the child. At the marked point, say: "Where should your thoughts be?" then continue.'}},
+{id:'W1',d:'W',name:'Syllable chains',src:'Sumpter',kind:'load',type:'items',probe:'Verbal working memory: holding a sound sequence, with and without a delay',mat:'None.',
+ A:{label:'Immediate repeat',script:'"Say what I say." Say each chain once, one syllable per second, no stress. Child repeats right away. Correct = every syllable in order.',items:[['ba-ti','ba-ti'],['mo-ke','mo-ke'],['lu-fa-ri','lu-fa-ri'],['ne-po-sa','ne-po-sa'],['ki-do-ma-lu','ki-do-ma-lu'],['te-fu-bi-no','te-fu-bi-no'],['pa-li-mo-re-du','pa-li-mo-re-du'],['so-ke-na-bi-to','so-ke-na-bi-to']].map(([a,b])=>[a,b])},
+ B:{label:'2-second delay',script:'"Say what I say, but wait until I point to you." Say the chain, press the item\'s Wait button, and point to the child when it reaches Go.',delay:2,items:[['fi-mo','fi-mo'],['ka-lu','ka-lu'],['de-ro-pi','de-ro-pi'],['mu-sa-te','mu-sa-te'],['bo-ni-ka-ru','bo-ni-ka-ru'],['li-te-mo-fa','li-te-mo-fa'],['na-du-ki-po-le','na-du-ki-po-le'],['ru-me-ta-so-bi','ru-me-ta-so-bi']]}},
+{id:'W2',d:'W',name:'Follow my directions',src:'Kit',kind:'support',type:'items',probe:'Verbal working memory: carrying 1 to 3 step directions',mat:'Red block, blue block, cup, spoon, paper, pencil on the table in a row.',
+ A:{label:'Spoken only',script:'"Listen to all of it, then do it." Say each direction once at normal pace. No repeats. Correct = every step, in order.',items:[['Touch the cup.'],['Give me the pencil.'],['Put the red block in the cup, then give me the spoon.'],['Touch the paper, then pick up the blue block.'],['Put the pencil on the paper, then tap the table two times.'],['Give me the spoon, put the blue block on the paper, then touch your nose.'],['Pick up the red block, touch the cup, then put the pencil under the paper.'],['Put the spoon in the cup, give me the blue block, then clap one time.']]},
+ B:{label:'Visual step strip',script:'Say each direction once while pointing to the step strip on screen, step by step. Leave the strip in view while the child works.',strip:true,items:[['Touch the spoon.',['touch','spoon']],['Give me the red block.',['give','red block']],['Put the blue block in the cup, then give me the pencil.',['put in','blue block → cup'],['give','pencil']],['Touch the pencil, then pick up the paper.',['touch','pencil'],['pick up','paper']],['Put the spoon on the paper, then clap two times.',['put on','spoon → paper'],['clap','2 times']],['Give me the cup, put the red block on the paper, then touch your ear.',['give','cup'],['put on','red block → paper'],['touch','ear']],['Pick up the blue block, touch the spoon, then put the pencil in the cup.',['pick up','blue block'],['touch','spoon'],['put in','pencil → cup']],['Put the red block under the paper, give me the spoon, then tap the table one time.',['put under','red block → paper'],['give','spoon'],['tap table','1 time']]]}},
+{id:'I1',d:'I',name:'Green go, red stop',src:'Kit',kind:'support',type:'gng',probe:'Response inhibition: holding back a habit response',mat:'This screen. Child taps the big square (or you press the space bar for them).',
+ A:{label:'Fast pace',script:'"Tap the box as fast as you can when you see green. When you see red, do not tap." 40 circles, 0.8 seconds each, 0.7 seconds apart.',seq:mkGng(5501),on:800,off:700},
+ B:{label:'Slow pace, say the colour',script:'"This time, say the colour out loud first, then tap only if it is green." 40 circles, 1.2 seconds each, 1.0 second apart.',seq:mkGng(6607),on:1200,off:1000}},
+{id:'I2',d:'I',name:'Opposite day',src:'Kit',kind:'support',type:'items',probe:'Verbal inhibition: saying the opposite instead of the first word that comes',mat:'None.',
+ A:{label:'Answer right away',script:'"It is opposite day. When I say a word, you say the opposite." Model once: "If I say up, you say down." Then say each word. Correct = the opposite word on the first try.',items:[['day','night'],['hot','cold'],['big','little or small'],['open','close or shut'],['yes','no'],['fast','slow'],['in','out'],['happy','sad'],['stand','sit'],['top','bottom']]},
+ B:{label:'3-second think pause',script:'Same game. Say the word, press its Wait button, and hold up a flat hand. The child answers only when the timer reaches Go.',delay:3,items:[['on','off'],['full','empty'],['loud','quiet'],['push','pull'],['front','back'],['wet','dry'],['light','dark'],['tall','short'],['clean','dirty'],['go','stop']]}},
+{id:'H1',d:'H',name:'Plan it, do it, check it',src:'Sumpter',kind:'single',type:'rubric',probe:'Planning, starting and self-evaluating a short task',mat:'Paper and pencil.',
+ A:{label:'Single administration',script:'"You are going to draw a house. First tell me your plan: what will you draw first, next and last?" After the plan, say "Go." When the child stops, ask: "Did you follow your plan? How did it go?"'}},
+{id:'H2',d:'H',name:'ABC order, timed',src:'Sumpter',kind:'single',type:'alpha',probe:'Organizing a task and estimating time',mat:'8 word cards laid out in the order shown: '+ALPHA.show.join(', ')+'.',
+ A:{label:'Single administration',script:'"Put these cards in ABC order. Before you start, how many seconds do you think it will take?" Enter the estimate, press Start on "go", press Stop when the child says done.'}},
+{id:'H3',d:'H',name:'Sort and switch',src:'Kit',kind:'single',type:'sort',probe:'Flexible thinking: switching to a new rule',mat:'This screen. Child points to a box; you tap it.',
+ A:{label:'Colour, then shape',script:'Part 1: "Put each card in the box with the same colour." Part 2, read when the screen says so: "Now we play the shape game. Put each card in the box with the same shape." Give no other help.'}}
+];
+const PM=Object.fromEntries(P.map(p=>[p.id,p]));
+
+let S={child:'',age:'',cur:'P1',cond:{},r:{}};
+const R=(id,c)=>{S.r[id]??={notes:''};return S.r[id][c]??={}};
+const cond=p=>p.kind==='single'?'A':(S.cond[p.id]||'A');
+
+/* scoring: every rule is fixed */
+function scoreC(p,c){
+  const st=(S.r[p.id]||{})[c]||{},def=p[c];
+  if(!def)return null;
+  if(p.type==='items'){const m=st.m||[],n=def.items.length,done=m.filter(x=>x!=null).length;const ok=m.filter((x,i)=>x!=null&&(p.resp?x===def.items[i][1]:x===1)).length;return{done:done===n,got:ok,of:n,pct:done===n?Math.round(ok/n*100):null,prog:done+'/'+n}}
+  if(p.type==='change'){const m=st.m||[],n=def.trials.length;const ok=m.filter(Boolean).length;return{done:m.length===n,got:ok,of:n,pct:m.length===n?Math.round(ok/n*100):null,prog:m.length+'/'+n}}
+  if(p.type==='grid'){if(!st.done)return{done:false,prog:st.run?'running':'not started'};const g=def.grid,x=new Set(st.x||[]);let hit=0,fa=0,h1=0,h2=0;x.forEach(i=>{if(g[i]==='b'){hit++;i<60?h1++:h2++}else fa++});const pct=Math.max(0,Math.round((hit-fa)/20*100));return{done:true,got:hit,of:20,fa,h1,h2,pct}}
+  if(p.type==='story'){if(!st.done)return{done:false,prog:'not finished'};const h=(st.h||[]).filter(Boolean).length,fa=st.fa||0;return{done:true,got:h,of:8,fa,pct:Math.max(0,Math.round((h-fa)/8*100))}}
+  if(p.type==='gng'){if(!st.done)return{done:false,prog:st.run?'running':'not started'};const q=def.seq,t=st.t||[];let go=0,wh=0;[...q].forEach((s,i)=>{if(s==='g'&&t[i])go++;if(s==='n'&&!t[i])wh++});return{done:true,got:wh,of:10,go,pct:Math.round(wh/10*100)}}
+  if(p.type==='rubric'){const m=st.m||[];const done=[0,1,2,3].every(i=>m[i]!=null);const sum=m.reduce((a,b)=>a+(b||0),0);return{done,got:sum,of:8,pct:done?Math.round(sum/8*100):null,prog:m.filter(x=>x!=null).length+'/4'}}
+  if(p.type==='alpha'){const done=st.secs!=null&&st.est!==''&&st.est!=null&&st.ok!=null;if(!done)return{done:false,prog:'not finished'};const err=Math.round(Math.abs(st.est-st.secs)/Math.max(st.secs,1)*100);const est=Math.max(0,100-err);const ord=Math.round(st.ok/8*100);return{done:true,got:st.ok,of:8,ord,err,est,pct:Math.min(ord,est)}}
+  if(p.type==='sort'){const m=st.m||[];const need=SORT.A.length+SORT.B.length;if(m.length<need)return{done:false,prog:m.length+'/'+need};const right=(card,rule)=>rule==='col'?(card[0]==='R'?'L':'R'):(card[1]==='C'?'R':'L');const e1=SORT.A.filter((cd,i)=>m[i]!==right(cd,'col')).length;const ok2=SORT.B.filter((cd,i)=>m[SORT.A.length+i]===right(cd,'shp')).length;return{done:true,got:ok2,of:8,e1,pct:Math.round(ok2/8*100)}}
+}
+const band=x=>x==null?null:x>=CUT.hi?['Within expectations','good']:x>=CUT.lo?['Emerging','warn']:['Area of concern','bad'];
+function change(p){const a=scoreC(p,'A'),b=scoreC(p,'B');if(p.kind==='single'||!a?.done||!b?.done)return null;const d=b.pct-a.pct;
+  if(p.kind==='load')return d<=-CUT.chg?{d,t:'Breaks down under delay',k:'bad'}:{d,t:'Holds under delay',k:'good'};
+  return d>=CUT.chg?{d,t:'Responds to support',k:'good'}:d<=-CUT.chg?{d,t:'Lower with support: recheck fatigue or attention',k:'warn'}:{d,t:'Little change with support',k:'warn'}}
+function domain(id){const ps=P.filter(p=>p.d===id);const sc=ps.map(p=>scoreC(p,'A')).filter(s=>s?.done);if(!sc.length)return{n:0,of:ps.length,low:null};const low=Math.min(...sc.map(s=>s.pct));return{n:sc.length,of:ps.length,low,band:band(low)}}
+
+/* render */
+const $=s=>document.querySelector(s);
+const svgShape=(s,c,sz=72)=>{const C=COL[c];const pts={triangle:'36,8 66,62 6,62',diamond:'36,4 66,36 36,68 6,36',star:'36,4 45,26 68,27 50,42 56,66 36,52 16,66 22,42 4,27 27,26'};const k=SH[s];const body=k==='circle'?`<circle cx="36" cy="36" r="28" fill="${C}"/>`:k==='square'?`<rect x="10" y="10" width="52" height="52" rx="4" fill="${C}"/>`:k==='ring'?`<circle cx="36" cy="36" r="24" fill="none" stroke="${C}" stroke-width="10"/>`:`<polygon points="${pts[k]}" fill="${C}"/>`;return`<svg viewBox="0 0 72 72" width="${sz}" height="${sz}" aria-label="${CN[c]} ${k}">${body}</svg>`};
+function strip(){$('#strip').innerHTML=DOM.map(d=>{const r=domain(d.id);const w=r.low==null?0:Math.max(4,r.low);return`<div class="seg" style="--c:var(${d.v})"><b>${d.name}</b><div class="bar"><i style="width:${w}%;background:var(${d.v})"></i></div><span class="rate ${r.band?'band-'+r.band[1]:''}">${r.band?r.band[0]+' · '+r.low+'%':'Not given'}</span><small>${r.n} of ${r.of} probes scored</small></div>`}).join('')}
+function nav(){$('#nav').innerHTML=DOM.map(d=>`<div class="dom"><span>${d.name}</span>${P.filter(p=>p.d===d.id).map(p=>{const a=scoreC(p,'A')?.done,b=p.kind==='single'?a:scoreC(p,'B')?.done;return`<button data-act="go" data-id="${p.id}" class="${S.cur===p.id?'cur':''}" style="--c:var(${d.v})"><span class="dot ${a&&b?'full':a||b?'half':''}"></span>${p.name}</button>`}).join('')}</div>`).join('')+`<div class="dom"><span>Report</span><button data-act="go" data-id="SUM" class="${S.cur==='SUM'?'cur':''}" style="--c:var(--ink)"><span class="dot ${P.every(p=>scoreC(p,'A')?.done)?'full':''}"></span>Results and rules</button></div>`}
+function render(){stopAll();strip();nav();$('#run').innerHTML=S.cur==='SUM'?summary():probe(PM[S.cur]);$('#child').value=S.child;$('#age').value=S.age}
+
+function probe(p){const d=DOM.find(x=>x.id===p.d),c=cond(p),def=p[c],sc=scoreC(p,c),ch=change(p);
+  return`<div class="hd" style="--c:var(${d.v})"><div><span class="tag">${d.name}</span><span class="tag">${p.src==='Sumpter'?'Task from Sumpter\'s materials':'Kit task built on the framework'}</span></div><h2>${p.name}</h2><p class="note" style="margin:0">${p.probe}</p></div>
+  <div class="meta"><div class="box"><h4>Materials</h4><p>${esc(p.mat)}</p></div><div class="box"><h4>Scoring rule</h4><p>${rule(p)}</p></div></div>
+  ${p.kind==='single'?'':`<div class="tabs" role="tablist">${['A','B'].map(k=>{const s=scoreC(p,k);return`<button role="tab" data-act="cond" data-c="${k}" class="${c===k?'cur':''}">Condition ${k}: ${p[k].label}${s?.done?' · '+s.pct+'%':''}</button>`}).join('')}</div>`}
+  <div class="script" style="--c:var(${d.v})"><h4>Say and do</h4><p>${esc(def.script)}</p></div>
+  <div id="work">${work(p,c)}</div>
+  <div class="box"><div class="score"><span>Condition ${c} score</span><span class="big">${sc?.done?sc.pct+'%':'–'}</span>${sc?.done?`<span class="band-${band(sc.pct)[1]}">${band(sc.pct)[0]}</span>`:`<span class="note">${sc?.prog||''}</span>`}${extra(p,sc)}</div>${ch?`<p style="margin:8px 0 0">A to B: <b class="band-${ch.k}">${ch.d>0?'+':''}${ch.d} points, ${ch.t}</b></p>`:''}</div>
+  <label class="f" for="notes">Clinician notes for this probe (included in results)<textarea id="notes" rows="2" data-id="${p.id}">${esc(S.r[p.id]?.notes||'')}</textarea></label>
+  <div class="row2"><button data-act="reset">Clear condition ${c}</button>${next(p)}</div>`}
+function next(p){const i=P.indexOf(p);const n=P[i+1];return n?`<button class="pri" data-act="go" data-id="${n.id}">Next: ${n.name}</button>`:`<button class="pri" data-act="go" data-id="SUM">See results</button>`}
+function rule(p){return{items:p.resp?'Each answer is checked against the key. Score = correct ÷ items.':'Score each item correct only if fully right on the first try. Score = correct ÷ items.',change:'Score = changed picture found ÷ 6 trials.',grid:'Score = (targets crossed − wrong letters crossed) ÷ 20, floor 0. First-half vs second-half hits are reported.',story:'Score = (targets caught − false taps) ÷ 8, floor 0.',gng:'Score = red circles correctly not tapped ÷ 10. Green hits are reported for attention.',rubric:'4 criteria × 0–2 points. Score = points ÷ 8.',alpha:'Order score = cards in correct place ÷ 8. Estimate score = 100 − % error. Probe score = the lower of the two.',sort:'Score = Part 2 (shape) cards correct ÷ 8. More than 1 error in Part 1 means the first rule was not learned: interpret with caution.'}[p.type]}
+function extra(p,s){if(!s?.done)return'';if(p.type==='grid')return`<span class="note">${s.got}/20 targets, ${s.fa} wrong, first half ${s.h1}/10, second half ${s.h2}/10</span>`;if(p.type==='story')return`<span class="note">${s.got}/8 caught, ${s.fa} false taps</span>`;if(p.type==='gng')return`<span class="note">${s.got}/10 stops held, ${s.go}/30 greens tapped</span>`;if(p.type==='alpha')return`<span class="note">order ${s.ord}%, estimate off by ${s.err}%</span>`;if(p.type==='sort')return`<span class="note">${s.got}/8 after the switch, ${s.e1} errors in Part 1</span>`;if(p.type==='rubric')return`<span class="note">${s.got}/8 points</span>`;return`<span class="note">${s.got}/${s.of} correct</span>`}
+
+function work(p,c){const def=p[c],st=R(p.id,c);
+  if(p.type==='items')return`<div class="items">${def.items.map((it,i)=>{const v=(st.m||[])[i];const say=it[0];const key=p.resp?it[1]:p.id==='W2'?'All steps, in order':it[1];const steps=def.strip?`<div class="strip-steps">${it.slice(1).map((s,j)=>`<span class="step"><em>${j+1}</em>${esc(s[0])}: ${esc(s[1])}</span>`).join('')}</div>`:'';
+    const ctl=p.resp?p.resp.map(o=>`<button data-act="m" data-i="${i}" data-v="${o}" class="${v===o?'sel':''}">${o}</button>`).join(''):`<button class="yes ${v===1?'on':''}" data-act="m" data-i="${i}" data-v="1">Correct</button><button class="no ${v===0?'on':''}" data-act="m" data-i="${i}" data-v="0">Incorrect</button>`;
+    const wait=def.delay?`<button data-act="wait" data-s="${def.delay}" id="wt${i}">Wait ${def.delay}s</button>`:'';
+    const mark=p.resp&&v!=null?`<span class="${v===it[1]?'band-good':'band-bad'}">${v===it[1]?'correct':'incorrect'}</span>`:'';
+    return`<div class="it"><span class="n">${i+1}</span><div><div class="say">"${esc(say)}"</div><div class="key">${p.resp?'Key':'Correct response'}: ${esc(key)} ${mark}</div>${steps}</div><div class="ctl">${wait}${ctl}</div></div>`}).join('')}</div>`;
+  if(p.type==='change'){const m=st.m||[];if(m.length>=def.trials.length)return`<div class="stage"><div class="msg">All 6 trials done.</div></div>`;return`<div class="stage"><div class="msg" id="cmsg">Trial ${m.length+1} of 6. Press Show when the child is looking.</div><div class="arr" id="carr">${def.trials[m.length].arr.map(()=>`<button disabled aria-label="hidden"></button>`).join('')}</div><button class="pri" data-act="cshow">Show trial ${m.length+1}</button></div>`}
+  if(p.type==='grid'){const x=new Set(st.x||[]);const done=st.done;return`<div class="stage"><div class="msg" id="gmsg">${done?'Time is up.':'Target letter: b'}</div><div class="grid" id="grid">${[...def.grid].map((ch,i)=>{let k='';if(done){k=x.has(i)?(ch==='b'?'hit':'fa'):(ch==='b'?'miss':'')}else if(x.has(i))k='x';return`<button data-act="gx" data-i="${i}" class="${k}" ${done||!st.run?'disabled':''} aria-label="${ch}">${ch}</button>`}).join('')}</div>${done?'<p class="note" style="margin:0">Green = target found, red = wrong letter, dashed = target missed.</p>':`<button class="pri" data-act="gstart" ${st.run?'disabled':''}>Start 60 seconds</button>`}</div>`}
+  if(p.type==='story'){const sd=STORY[c];let k=0;const h=st.h||[];const html=esc(sd.text).replace(/\[(\w+)\]/g,(_,w)=>{const i=k++;return`<button data-act="sh" data-i="${i}" class="${h[i]?'on':''}" ${st.done?'disabled':''}>${w}<sup>${i+1}</sup></button>`}).replace('{CUE}','<span class="cue">Say: "Where should your thoughts be?"</span>');
+    return`<div class="box"><p class="note" style="margin:0 0 8px">Tap a highlighted word when the child taps the table for it. Unmarked targets count as missed.</p><p class="story">${html}</p><div class="row2"><span>False taps:</span><button data-act="fa" data-v="-1" ${st.done?'disabled':''} aria-label="fewer false taps">−</button><b style="font-size:22px;min-width:2ch;text-align:center">${st.fa||0}</b><button data-act="fa" data-v="1" ${st.done?'disabled':''} aria-label="more false taps">+</button><button class="pri" data-act="sdone">${st.done?'Edit again':'Finish story'}</button></div></div>`}
+  if(p.type==='gng'){return`<div class="stage"><div class="msg" id="gnmsg">${st.done?'Done. 40 circles shown.':'Press Start, then hand over. Space bar also counts as a tap.'}</div><div class="gng" id="gng" role="button" aria-label="Tap area"><i id="gdot"></i></div><button class="pri" data-act="gnstart" ${st.run?'disabled':''}>${st.done?'Run again':'Start'}</button></div>`}
+  if(p.type==='rubric'){const m=st.m||[];const crit=[['States a plan before starting',['3 ordered steps, no prompt','Plan after 1 prompt: "What will you draw first?"','No plan, or needs more than 1 prompt']],['Starts after "Go"',['Starts within 10 seconds','Starts in 11 to 30 seconds','Over 30 seconds or needs a cue']],['Follows own plan',['All steps, in planned order','All steps, order changed','Steps missing or plan abandoned']],['Self-evaluates',['Accurate yes/no and names one thing that went well or not','Accurate yes/no only','Inaccurate or no answer']]];
+    return`<div class="rub">${crit.map((cr,i)=>`<div class="row"><b>${i+1}. ${cr[0]}</b><div class="opts">${cr[1].map((t,j)=>`<button data-act="m" data-i="${i}" data-v="${2-j}" class="${m[i]===2-j?'sel':''}"><b>${2-j}</b>${t}</button>`).join('')}</div></div>`).join('')}</div>`}
+  if(p.type==='alpha'){const t=st.secs;return`<div class="box" style="display:grid;gap:14px"><p style="margin:0"><b>Answer key:</b> ${ALPHA.key.map((w,i)=>`${i+1}. ${w}`).join(' · ')}</p><div class="row2"><label class="f" for="est">Child's estimate (seconds)<input id="est" type="number" min="1" inputmode="numeric" value="${st.est??''}" style="width:8em"></label><button class="pri" data-act="tstart" ${st.run?'disabled':''}>Start</button><button data-act="tstop" ${st.run?'':'disabled'}>Stop</button><b id="tclock" style="font-size:28px;font-variant-numeric:tabular-nums">${t!=null?t+' s':'0 s'}</b></div><div class="row2"><span>Cards in the correct place:</span>${Array.from({length:9},(_,i)=>`<button data-act="ok" data-v="${i}" class="${st.ok===i?'sel':''}" style="min-width:44px;padding:8px">${i}</button>`).join('')}</div></div>`}
+  if(p.type==='sort'){const m=st.m||[];const i=m.length,n1=SORT.A.length,all=n1+SORT.B.length;if(i>=all)return`<div class="stage"><div class="msg">All 14 cards sorted.</div></div>`;const part2=i>=n1;const card=part2?SORT.B[i-n1]:SORT.A[i];const big=card==='RC'?svgShape(0,0,120):svgShape(1,1,120);
+    return`<div class="stage"><div class="msg">${part2?(i===n1?'Read Part 2 now: "Now we play the shape game."':'Part 2: shape game'):'Part 1: colour game'} · card ${i+1} of ${all}</div>${big}<div class="bins"><button data-act="bin" data-v="L" aria-label="red square box">${svgShape(1,0,80)}</button><button data-act="bin" data-v="R" aria-label="blue circle box">${svgShape(0,1,80)}</button></div><button data-act="undo" ${i?'':'disabled'}>Undo last card</button></div>`}
+}
+
+function summary(){const rows=P.map(p=>{const a=scoreC(p,'A'),b=p.kind==='single'?null:scoreC(p,'B'),ch=change(p);const ba=a?.done?band(a.pct):null;return`<tr><td>${DOM.find(d=>d.id===p.d).name}</td><td><b>${p.name}</b></td><td class="num">${a?.done?a.pct+'%':'–'}</td><td class="num">${p.kind==='single'?'n/a':b?.done?b.pct+'%':'–'}</td><td>${ba?`<span class="band-${ba[1]}">${ba[0]}</span>`:'Not given'}</td><td>${ch?`<span class="band-${ch.k}">${ch.t}</span> (${ch.d>0?'+':''}${ch.d})`:''}</td></tr>`}).join('');
+  return`<div class="hd" style="--c:var(--ink)"><h2>Results and decision rules</h2><p class="note" style="margin:0">Every rating below is computed from the scores with the fixed rules at the bottom of this page. Two clinicians who score the same responses get the same report.</p></div>
+  <div class="tbl"><table><thead><tr><th>Foundation</th><th>Probe</th><th>A</th><th>B</th><th>Rating (A)</th><th>A to B</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${(()=>{const st=steps();return`<div class="box" style="border-left:6px solid var(--ink)"><h3>Next steps from the decision tree</h3><ol>${st.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4 style="margin:8px 0 4px">Referral checks</h4><ul>${st.ref.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note" style="margin:0">The same tree, drawn, is in the <a href="https://claude.ai/artifact/H9JtbPjVm5n9KHRiC8QN3w" target="_blank" rel="noopener">SLP guide</a>. It is a consistent starting point, not a substitute for clinical judgment.</p></div>`})()}
+  <div class="box"><div class="row2" style="justify-content:space-between"><h3>Report text</h3><button class="pri" data-act="copy" id="copyb">Copy report</button></div><pre class="out" id="rep">${esc(report())}</pre></div>
+  <div class="box rules"><h3>Fixed rules</h3><ol>
+  <li>Give condition A before condition B. Read every script word for word. Do not repeat items unless the script says so.</li>
+  <li>Probe score bands: <b>${CUT.hi}% or more</b> = Within expectations, <b>${CUT.lo} to ${CUT.hi-1}%</b> = Emerging, <b>below ${CUT.lo}%</b> = Area of concern.</li>
+  <li>A foundation's rating = the band of its <b>lowest</b> condition A score among the probes given.</li>
+  <li>Support probes: B minus A of <b>+${CUT.chg} points or more</b> = Responds to support; −${CUT.chg} or less = Lower with support (recheck fatigue or attention); otherwise Little change with support.</li>
+  <li>Syllable chains (load probe): A minus B of <b>${CUT.chg} points or more</b> = Breaks down under delay; otherwise Holds under delay.</li>
+  <li>Primary foundation = the foundation rated Area of concern with the lowest score. Ties go to the earlier foundation in the order perception, attention, working memory, inhibition.</li>
+  <li>If all four foundations are Within expectations and higher-level skills are Emerging or Area of concern, the pattern is reported as a breakdown in combining skills, not in one foundation.</li>
+  </ol><p class="note">These cut-offs are fixed criteria set by this kit so that performance is described the same way every time. They are not normed scores and do not replace standardized testing or a diagnosis. Item content and cut-offs are this kit's; the four foundations, the cross-out task, syllable chains, planning with self-evaluation, ABC order with time estimates and reflexive questioning come from Tera Sumpter's published materials.</p></div>
+  <div class="row2"><button data-act="resetall">Clear all scores</button></div>`}
+
+const TREAT={P:['high-interest materials, "What do you notice?" prompts and contrast pairs','identify a one-sound difference in word pairs with 90% accuracy'],A:['reflexive questioning ("Where should your thoughts be?"), high-interest topics and short blocks that lengthen','catch every target word in a 2-minute story with no more than 1 prompt'],W:['visualizing, chunking and CV/VC chains with a delay','repeat CV/VC chains after a 2-second delay with 90% accuracy'],I:['a built-in pause before answering and reflexive questions ("Is that what you should be doing?")','wait for the cue before answering in 9 of 10 turns'],H:['the plan, visualize, do and self-evaluate cycle, and comparing time estimates with actual time','initiate, follow and self-evaluate a 2 to 3 step plan with 90% accuracy']};
+function steps(){const out=[],ref=[];const fd=DOM.slice(0,4).map((d,k)=>({d,k,r:domain(d.id)}));const nm=x=>x.d.name.toLowerCase();
+  const ng=fd.filter(x=>!x.r.n);const rc=P.filter(p=>{const ch=change(p);const a=scoreC(p,'A');return(ch&&ch.d<=-CUT.chg&&p.kind==='support')||(p.type==='sort'&&a?.done&&a.e1>1)});
+  if(ng.length||rc.length){if(ng.length)out.push('Step 1: give the probes for '+ng.map(nm).join(', ')+' before deciding. The tree stops here until they are scored.');if(rc.length)out.push('Step 1: give '+rc.map(p=>p.name).join(', ')+' again on another day before using the result (lower with support, or first sort rule not learned).')}
+  else{const con=fd.filter(x=>x.r.band[1]==='bad').sort((a,b)=>a.r.low-b.r.low||a.k-b.k),em=fd.filter(x=>x.r.band[1]==='warn');
+    if(con.length){const pr=con[0];out.push(`Step 2: primary foundation is ${nm(pr)} (${pr.r.low}%).`);
+      const resp=P.filter(p=>p.d===pr.d.id&&change(p)?.t==='Responds to support');
+      if(resp.length)out.push(`Step 3: ${nm(pr)} responds to support (${resp.map(p=>p.name+': '+p.B.label.toLowerCase()+', +'+change(p).d).join('; ')}). Treat ${nm(pr)} directly with that support as the scaffold, then fade it. Share the same support with the teacher and family.`);
+      else if(!P.some(p=>p.d===pr.d.id&&change(p)))out.push(`Step 3: give condition B of the ${nm(pr)} probes to see whether ${nm(pr)} responds to support before choosing the treatment branch.`);else out.push(`Step 3: ${nm(pr)} shows little change with support. Treat it, but look deeper before settling on the cause: the language base, hearing or vision, and the referral checks below.`);
+      out.push(`Treat ${nm(pr)} with ${TREAT[pr.d.id][0]}. Sample goal: ${TREAT[pr.d.id][1]}.`)}
+    else if(em.length){const d=new Date();d.setDate(d.getDate()+42);out.push(`Step 2: no area of concern; emerging in ${em.map(x=>nm(x)+' ('+x.r.low+'%)').join(', ')}. Put that support in place in class and at home: ${em.map(x=>TREAT[x.d.id][0]).join('; ')}. Give those probes again in 6 weeks (around ${d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}). If still emerging, treat as an area of concern.`)}
+    else{const h=domain('H');if(!h.n)out.push('Step 4: all four foundations are within expectations. Give the higher-level probes to finish the tree.');else if(h.band[1]!=='good')out.push(`Step 4: all four foundations are within expectations, but higher-level skills are ${h.band[0].toLowerCase()} (${h.low}%). The breakdown is in combining skills. Treat with ${TREAT.H[0]}. Sample goal: ${TREAT.H[1]}.`);else out.push('Step 4: no EF concern on these probes. If the history still raises concerns, add classroom observation and a rating scale (BRIEF or CEFI) before concluding.')}
+    const w1=change(PM.W1);if(w1&&w1.t==='Breaks down under delay')out.push('Step 3 add-on: syllable chains break down under delay. Add a goal for holding information over time, such as repeating CV/VC chains after a 2-second delay.')}
+  const bad=id=>{const s=scoreC(PM[id],'A');return s?.done&&s.pct<CUT.lo};const fb=fd.filter(x=>x.r.band&&x.r.band[1]==='bad');
+  if(fb.length>=2)ref.push('Two or more foundations are areas of concern: refer to a psychologist or neuropsychologist for a full EF evaluation.');
+  if(fb.some(x=>x.d.id==='A')&&fb.some(x=>x.d.id==='I'))ref.push('Attention and inhibition are both areas of concern: share results with the physician or psychologist; an ADHD evaluation may be appropriate.');
+  if(bad('P2'))ref.push('Sound detective is an area of concern: arrange a hearing screening before attributing this to perception.');
+  if(bad('P1'))ref.push('What changed? is an area of concern: arrange a vision screening.');
+  ref.push('If the history shows anxiety or low mood, refer to a mental health provider.');
+  return{out,ref}}
+function report(){const L=[];const who=[S.child&&'Child: '+S.child,S.age&&'Age: '+S.age].filter(Boolean).join(', ');L.push('EF probe kit results (Sumpter four-foundation framework)'+(who?'\n'+who:''));L.push('');
+  const fd=DOM.slice(0,4).map((d,k)=>({d,k,r:domain(d.id)}));const hl=domain('H');
+  DOM.forEach(d=>{const r=domain(d.id);L.push(`${d.name}: ${r.band?r.band[0]+' (lowest score '+r.low+'%, '+r.n+' of '+r.of+' probes)':'not given'}`)});L.push('');
+  const con=fd.filter(x=>x.r.band&&x.r.band[1]==='bad').sort((a,b)=>a.r.low-b.r.low||a.k-b.k),em=fd.filter(x=>x.r.band&&x.r.band[1]==='warn');
+  if(con.length)L.push(`Primary foundation: ${con[0].d.name.toLowerCase()} (${con[0].r.low}%).`+(con.length>1?' Also an area of concern: '+con.slice(1).map(x=>x.d.name.toLowerCase()+' ('+x.r.low+'%)').join(', ')+'.':''));
+  if(em.length)L.push('Emerging: '+em.map(x=>x.d.name.toLowerCase()+' ('+x.r.low+'%)').join(', ')+'.');
+  if(fd.every(x=>x.r.n&&x.r.band[1]==='good')&&hl.band&&hl.band[1]!=='good')L.push('Pattern: the four foundations are within expectations, but higher-level skills are '+hl.band[0].toLowerCase()+'. The breakdown is in combining and sequencing skills.');
+  if(!con.length&&!em.length&&fd.some(x=>x.r.n))L.push('No foundation scored below '+CUT.hi+'% on the probes given.');
+  L.push('');L.push('Probe detail:');
+  P.forEach(p=>{const a=scoreC(p,'A');if(!a?.done)return;const b=p.kind==='single'?null:scoreC(p,'B'),ch=change(p);let s=`- ${p.name}: ${p.kind==='single'?'':'A ('+p.A.label.toLowerCase()+') '}${a.pct}%`;if(b?.done)s+=`, B (${p.B.label.toLowerCase()}) ${b.pct}%`;if(ch)s+=`; ${ch.t.toLowerCase()} (${ch.d>0?'+':''}${ch.d} points)`;
+    if(p.type==='grid')s+=`; first-half hits ${a.h1}/10, second-half ${a.h2}/10`;if(p.type==='gng')s+=`; greens tapped ${a.go}/30`;if(p.type==='alpha')s+=`; order ${a.ord}%, time estimate off by ${a.err}%`;if(p.type==='sort'&&a.e1>1)s+='; first rule not learned, interpret with caution';
+    const nt=S.r[p.id]?.notes;if(nt)s+=`. Note: ${nt}`;L.push(s)});
+  const st=steps();L.push('');L.push('Next steps (decision tree):');st.out.forEach(x=>L.push('- '+x));L.push('Referral checks:');st.ref.forEach(x=>L.push('- '+x));
+  L.push('');L.push(`Ratings use fixed kit criteria (${CUT.hi}% and ${CUT.lo}% cut-offs, ${CUT.chg}-point change), not norms.`);return L.join('\n')}
+
+/* timers and games */
+let tm=[];const later=(f,ms)=>{const h=setTimeout(f,ms);tm.push(h);return h};
+let ticker=null,keyH=null;
+function stopAll(){tm.forEach(clearTimeout);tm=[];if(ticker){clearInterval(ticker);ticker=null}if(keyH){removeEventListener('keydown',keyH);keyH=null}P.forEach(p=>['A','B'].forEach(c=>{const st=S.r[p.id]?.[c];if(st&&st.run&&p.type!=='alpha'){st.run=false}}))}
+function cShow(p,c){const def=p[c],st=R(p.id,c);st.m??=[];const t=def.trials[st.m.length];const arr=$('#carr'),msg=$('#cmsg');document.querySelector('[data-act=cshow]').disabled=true;
+  arr.innerHTML=t.arr.map(o=>`<button disabled>${svgShape(o.s,o.c)}</button>`).join('');let left=def.study;msg.textContent=`Look: ${left} s`;
+  ticker=setInterval(()=>{left--;if(left>0){msg.textContent=`Look: ${left} s`;return}clearInterval(ticker);ticker=null;arr.innerHTML=t.arr.map(()=>'<button disabled></button>').join('');msg.textContent='Hidden...';
+    later(()=>{const mod=t.arr.map((o,i)=>i===t.i?t.ch:o);arr.innerHTML=mod.map((o,i)=>`<button data-act="cpick" data-i="${i}">${svgShape(o.s,o.c)}</button>`).join('');msg.textContent='Which one changed? Tap where the child points.'},1000)},1000)}
+function gStart(p,c){const st=R(p.id,c);st.x=[];st.run=true;st.done=false;render();const def=p[c];let t=60;const msg=$('#gmsg');st.run=true;document.querySelectorAll('#grid button').forEach(b=>b.disabled=false);document.querySelector('[data-act=gstart]').disabled=true;
+  const tick=()=>{msg.textContent=`Target letter: b · ${t} s left`+(def.cues.includes(60-t)&&t<60?'  ·  Say: "Where should your eyes be?"':'')};tick();
+  ticker=setInterval(()=>{t--;if(t<=0){clearInterval(ticker);ticker=null;st.run=false;st.done=true;render();return}tick()},1000)}
+function gnStart(p,c){const def=p[c],st=R(p.id,c);st.t=[];st.done=false;render();st.run=true;document.querySelector('[data-act=gnstart]').disabled=true;const dot=$('#gdot'),msg=$('#gnmsg'),pad=$('#gng');let i=-1,open=false;
+  const tap=()=>{if(open&&i>=0){st.t[i]=true;pad.style.borderColor='var(--ink)';later(()=>pad.style.borderColor='',120)}};
+  pad.onpointerdown=e=>{e.preventDefault();tap()};keyH=e=>{if(e.code==='Space'){e.preventDefault();tap()}};addEventListener('keydown',keyH);
+  let n=3;msg.textContent='Get ready: 3';const cd=()=>{n--;if(n>0){msg.textContent='Get ready: '+n;later(cd,1000)}else{msg.textContent='Go';step()}};later(cd,1000);
+  const step=()=>{i++;if(i>=def.seq.length){open=false;st.run=false;st.done=true;render();return}open=true;dot.style.background=def.seq[i]==='g'?'#138a52':'#d6342b';msg.textContent=`${i+1} of 40`;later(()=>{dot.style.background='transparent';later(()=>{step()},def.off)},def.on)}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,p=PM[S.cur],c=p?cond(p):null;
+  if(a==='go'){S.cur=b.dataset.id;render();scrollTo({top:document.querySelector('.main').offsetTop-8});return}
+  if(a==='cond'){S.cond[p.id]=b.dataset.c;render();return}
+  if(a==='m'){const st=R(p.id,c);st.m??=[];const v=p.resp?b.dataset.v:+b.dataset.v;st.m[+b.dataset.i]=st.m[+b.dataset.i]===v?null:v;render();return}
+  if(a==='wait'){const s0=+b.dataset.s;let s=s0;b.disabled=true;b.textContent=`Wait ${s}`;const h=setInterval(()=>{s--;if(s>0){b.textContent=`Wait ${s}`}else{clearInterval(h);b.textContent='Go';b.classList.add('on','yes');setTimeout(()=>{b.disabled=false;b.textContent=`Wait ${s0}s`;b.classList.remove('on','yes')},1500)}},1000);return}
+  if(a==='cshow'){cShow(p,c);return}
+  if(a==='cpick'){const st=R(p.id,c);const t=p[c].trials[st.m.length];st.m.push(+b.dataset.i===t.i);render();return}
+  if(a==='gstart'){gStart(p,c);return}
+  if(a==='gx'){const st=R(p.id,c);if(!st.run)return;const i=+b.dataset.i;const k=st.x.indexOf(i);k<0?st.x.push(i):st.x.splice(k,1);b.classList.toggle('x');return}
+  if(a==='sh'){const st=R(p.id,c);st.h??=[];st.h[+b.dataset.i]=!st.h[+b.dataset.i];render();return}
+  if(a==='fa'){const st=R(p.id,c);st.fa=Math.max(0,(st.fa||0)+ +b.dataset.v);render();return}
+  if(a==='sdone'){const st=R(p.id,c);st.done=!st.done;render();return}
+  if(a==='gnstart'){gnStart(p,c);return}
+  if(a==='tstart'){const st=R(p.id,c);const e2=$('#est').value;st.est=e2===''?null:+e2;st.run=true;st.t0=Date.now();st.secs=null;render();const clk=$('#tclock');ticker=setInterval(()=>{clk.textContent=Math.round((Date.now()-st.t0)/1000)+' s'},250);return}
+  if(a==='tstop'){const st=R(p.id,c);st.secs=Math.max(1,Math.round((Date.now()-st.t0)/1000));st.run=false;render();return}
+  if(a==='ok'){const st=R(p.id,c);st.ok=st.ok===+b.dataset.v?null:+b.dataset.v;render();return}
+  if(a==='bin'){const st=R(p.id,c);st.m??=[];st.m.push(b.dataset.v);render();return}
+  if(a==='undo'){const st=R(p.id,c);st.m.pop();render();return}
+  if(a==='reset'){S.r[p.id][c]={};render();return}
+  if(a==='resetall'){$('#modal').innerHTML='<div class="modal"><div><h3>Clear all scores?</h3><p style="margin:0">Every probe, both conditions and all notes will be cleared. This cannot be undone.</p><div class="row2"><button class="pri" data-act="doreset">Clear everything</button><button data-act="close">Keep scores</button></div></div></div>';return}
+  if(a==='doreset'){S.r={};S.cond={};$('#modal').innerHTML='';render();return}
+  if(a==='close'){$('#modal').innerHTML='';return}
+  if(a==='copy'){const t=report();navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy blocked: select the text'}).catch(()=>{});return}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='notes'){R(t.dataset.id,'A');S.r[t.dataset.id].notes=t.value;const rep=$('#rep');if(rep)rep.textContent=report()}if(t.id==='child'){S.child=t.value;const rep=$('#rep');if(rep)rep.textContent=report()}if(t.id==='age'){S.age=t.value;const rep=$('#rep');if(rep)rep.textContent=report()}if(t.id==='est'){const st=R(S.cur,'A');st.est=t.value===''?null:+t.value}});
+const start=d=>{if(d&&d.r){S={...S,...d};}render()};
+window.claude?.hot?.snapshot?.(()=>{const c=JSON.parse(JSON.stringify(S));Object.values(c.r).forEach(x=>['A','B'].forEach(k=>{if(x[k])x[k].run=false}));return c});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
